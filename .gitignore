@@ -1,0 +1,6 @@
+node_modules/
+.falcon_/
+.falcon_tmp/
+*.tgz
+*.amr
+.DS_Store
