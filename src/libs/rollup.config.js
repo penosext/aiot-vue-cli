@@ -8,7 +8,10 @@ const { nodeResolve } = require('@rollup/plugin-node-resolve');
 const alias = require('../rollup-plugins/alias');
 const replace = require('@rollup/plugin-replace');
 const commonjs = require('@rollup/plugin-commonjs');
-const { terser } = require('@rollup/plugin-terser');
+// @rollup/plugin-terser 1.x 的 CJS 入口导出的是函数本身（default），
+// 不再提供旧版本里的命名导出 terser；两种情况都兼容。
+const terserModule = require('@rollup/plugin-terser');
+const terser = terserModule.terser || terserModule.default || terserModule;
 const pluginJson = require('@rollup/plugin-json');
 const pluginVirtual = require('@rollup/plugin-virtual')
 
@@ -246,7 +249,7 @@ function generateCommonConfig(appMetaOptions, options) {
       // --ts 且确实存在 .ts 源码时才挂载，默认 JS 工程（含误加 --ts）不受影响
       ...(options && options.ts && hasTypeScriptSources() ? [createTypeScriptPlugin()] : []),
       stripDefineComponent(),
-      pluginApp(),
+      pluginApp({ obfuscatePages: !!(options && options.obfuscate) }),
       pluginImage(),
       assetPlugin(),
       styleJson(appMetaOptions, info.getAppRoot()),

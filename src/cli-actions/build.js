@@ -68,7 +68,7 @@ function prepare() {
  */
 
 module.exports = async function (command) {
-  const { compress, qjsc, pack, mock, env, ts, vue3 } = command;
+  const { compress, qjsc, pack, mock, env, ts, vue3, obfuscate } = command;
 
   if (!info.isValidRoot()) {
     return -1
@@ -96,6 +96,7 @@ module.exports = async function (command) {
     env,
     ts,
     vue3,
+    obfuscate,
   });
   if (qjsc) {
     await qjscAll(share.internalModules);

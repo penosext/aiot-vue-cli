@@ -12,8 +12,8 @@ const webPreview = require('./webpreview');
  * @param {Object} config 构建配置
  */
 async function build(config) {
-  const { entry, excludes, outputDir, minify, mock } = config
-  const { input, output } = getConfig({ minify, mock })
+  const { entry, excludes, outputDir, minify, mock, obfuscate } = config
+  const { input, output } = getConfig({ minify, mock, obfuscate })
   input.input = entry;
   input.external = excludes;
   output.dir = outputDir;

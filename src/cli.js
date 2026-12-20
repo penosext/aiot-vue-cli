@@ -110,6 +110,7 @@ for (const name of ['build', 'b']) {
     .option('-m, --mock', '是否模拟 JSAPI', false)
     .option('-t, --ts', '启用 TypeScript 源码（默认仅支持 JS）', false)
     .option('--vue3', '启用 Vue 3 SFC 编译（默认 Vue 2）', false)
+    .option('--obfuscate', '混淆页面入口名（产物文件名不变）', false)
     .option('-e, --env <var...>', '加入环境变量')
     .action(async (...args) => (globalResult = await deviceBuild(...args)));
 }
