@@ -11,7 +11,7 @@
     "webpack"
   ],
   "author": "",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "scripts": {},
   "dependencies": {
     "@rollup/plugin-commonjs": "^29.0.3",
