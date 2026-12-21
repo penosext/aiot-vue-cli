@@ -8,6 +8,7 @@ const AppInfo = require('./libs/appinfo');
 const actionCreate = require('./cli-actions/create');
 const actionSimulator = require('./cli-actions/simulator');
 const deviceBuild = require('./cli-actions/build');
+const actionPlugin = require('./cli-actions/plugin');
 const upload = require('./cli-actions/upload.js');
 const adb = require('./cli-actions/adb.js');
 
@@ -24,6 +25,10 @@ let globalResult;
 function shouldInitApp(cmdName, actionCommand) {
   if (cmdName === 'create' || cmdName === 'c') {
     return false;
+  }
+  if (cmdName === 'plugin' || cmdName === 'pl') {
+    // plugin init 用于创建插件模板，不应要求当前目录已经是小程序工程
+    return !(actionCommand.args && actionCommand.args[0] === 'init');
   }
   if (cmdName === 'upload' || cmdName === 'u') {
     return !actionCommand.opts().noPath;
@@ -113,6 +118,20 @@ for (const name of ['build', 'b']) {
     .option('--obfuscate', '混淆页面入口名（产物文件名不变）', false)
     .option('-e, --env <var...>', '加入环境变量')
     .action(async (...args) => (globalResult = await deviceBuild(...args)));
+}
+
+for (const name of ['plugin', 'pl']) {
+  program
+    .command(name)
+    .description('单独编译插件入口并生成补丁安装包')
+    .argument('[action]', 'init 创建插件模板；省略则编译插件')
+    .argument('[dir]', 'plugin init 的目标目录（默认当前目录）')
+    .option('-c, --compress', '是否压缩脚本', false)
+    .option('-t, --ts', '启用 TypeScript 源码', false)
+    .option('--vue3', '启用 Vue 3 SFC 编译（默认 Vue 2）', false)
+    .option('-e, --env <var...>', '加入环境变量')
+    .option('-o, --out <dir>', '输出目录（默认 dist）', '')
+    .action(async (...args) => (globalResult = await actionPlugin(...args)));
 }
 
 program.showHelpAfterError();
