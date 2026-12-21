@@ -5,6 +5,7 @@
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const exec = require('./libs.js').exec;
@@ -42,6 +43,37 @@ function getQjscPath(cfg) {
     return path.resolve(__dirname, '../assets/bin/', platform, arch, `qjsc${cfg.bigNum ? 'bn' : ''}${cfg.version}${ext}`);
   } else {
     return path.resolve(__dirname, '../assets/bin/', platform, `qjsc${cfg.bigNum ? 'bn' : ''}${cfg.version}${ext}`);
+  }
+}
+
+/**
+ * 保证 qjsc 可执行。
+ * 从 GitHub / pnpm 安装时，仓库里的二进制可能丢失可执行位（EACCES）。
+ * 优先原地 chmod；如果包目录只读，则复制到临时目录后执行。
+ */
+function ensureExecutable(binPath) {
+  if (platform === 'win32' || !fs.existsSync(binPath)) {
+    return binPath;
+  }
+  try {
+    fs.accessSync(binPath, fs.constants.X_OK);
+    return binPath;
+  } catch (e) {
+    // 没有执行权限时继续处理
+  }
+
+  try {
+    fs.chmodSync(binPath, 0o755);
+    fs.accessSync(binPath, fs.constants.X_OK);
+    return binPath;
+  } catch (e) {
+    // 部分包管理器会把包文件放在只读存储里，退回到临时目录
+    const tmpDir = path.join(os.tmpdir(), 'aiot-qjsc');
+    fs.mkdirSync(tmpDir, { recursive: true });
+    const tmpPath = path.join(tmpDir, `${path.basename(binPath)}-${process.pid}`);
+    fs.copyFileSync(binPath, tmpPath);
+    fs.chmodSync(tmpPath, 0o755);
+    return tmpPath;
   }
 }
 
@@ -102,7 +134,7 @@ async function compileJs(jsFilePath, binFilePath, cfg) {
     });
   }
 
-  let qjscPath = getQjscPath(cfg);
+  let qjscPath = ensureExecutable(getQjscPath(cfg));
   let success = await exec(qjscPath, args, execRoot);
   if (!success || !fs.existsSync(temp_cpp_file)) {
     console.error('compile js to c fail!');
